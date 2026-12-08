@@ -1,0 +1,476 @@
+% !TEX program = xelatex
+\documentclass[13pt,a4paper]{extarticle}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=MatchLowercase]
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,multirow,makecell}
+\usepackage{graphicx,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{chngcntr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+
+\setstretch{1.2}
+\setlength{\parindent}{1cm}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\captionsetup[table]{position=top}
+\setlist{nosep,leftmargin=1cm}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\KNOWN}{\textsc{known}}
+\newcommand{\UNKNOWN}{\textsc{unknown}}
+\newcommand{\BAcc}{\mathrm{BAcc}}
+\newcommand{\bsym}[1]{\bm{#1}}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\titleformat{\section}{\bfseries\Large\centering}{\MakeUppercase{Chương }\thesection.}{0.5em}{\MakeUppercase}
+\titleformat{\subsection}{\bfseries\large}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\itshape}{\thesubsubsection.}{0.5em}{}
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+
+\begin{document}
+
+%% ------------------------------------------------------------------ BÌA
+\begin{titlepage}
+\centering
+{\large\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI\\ TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
+\vspace{1cm}
+% \includegraphics[width=3cm]{figures/logo.png}  % đặt logo vào figures/ rồi bỏ comment
+\vspace{1.5cm}
+
+{\Large\bfseries BÁO CÁO KẾT QUẢ THỰC HIỆN CÔNG VIỆC 1.1\par}
+\vspace{0.6cm}
+{\Large\bfseries Phát hiện luồng mạng chưa biết (Swizerland và Masque-500) bằng encoder học tương phản và hiệu chỉnh mẫu khó\par}
+\vspace{1cm}
+{\large Thuộc đề tài:\\ \textbf{``NGHIÊN CỨU, PHÁT TRIỂN GIẢI PHÁP ĐẢM BẢO AN TOÀN THÔNG TIN TRONG HỆ THỐNG QUẢN LÝ, ĐIỀU KHIỂN VẬN HÀNH CÔNG NGHIỆP''}\par}
+\vspace{0.8cm}
+{\large Mã số: KC.01.04/21-30\\[4pt]
+Đơn vị chủ trì: Trường Công nghệ Thông tin và Truyền thông\\[4pt]
+Đại diện nhóm thực hiện: PGS.TS. Trần Quang Đức\par}
+\vspace{1cm}
+\begin{tabularx}{\textwidth}{CC}
+\textbf{Chủ nhiệm đề tài} & \textbf{Tổ chức chủ trì đề tài}\\[2.2cm]
+PGS.TS. Nguyễn Linh Giang & \\
+\end{tabularx}
+\vfill
+{\large Hà Nội, 2026}
+\end{titlepage}
+
+%% ------------------------------------------------------------------ DANH SÁCH
+\section*{\centering DANH SÁCH NHÓM NGHIÊN CỨU}
+\begin{tabularx}{\textwidth}{@{}c l l X@{}}
+\toprule
+\textbf{STT} & \textbf{Họ và tên} & \textbf{Đơn vị công tác} & \textbf{Vai trò}\\\midrule
+1 & PGS.TS. Nguyễn Linh Giang & Đại học Bách khoa Hà Nội & Chủ nhiệm đề tài\\
+2 & TS. Tống Văn Vạn & Đại học Bách khoa Hà Nội & Thư ký đề tài\\
+3 & & Đại học Bách khoa Hà Nội & Thành viên chính\\
+4 & & Đại học Bách khoa Hà Nội & Thành viên\\
+5 & & Đại học Bách khoa Hà Nội & Thành viên\\
+\bottomrule
+\end{tabularx}
+
+\section*{\centering DANH MỤC CÁC TỪ VIẾT TẮT}
+\small
+\begin{tabularx}{\textwidth}{@{}c l l X@{}}
+\toprule
+\textbf{STT} & \textbf{Viết tắt} & \textbf{Tiếng Anh} & \textbf{Tiếng Việt}\\\midrule
+1 & 1-NN & 1-Nearest Neighbor & Láng giềng gần nhất\\
+2 & BAcc & Balanced Accuracy & Độ chính xác cân bằng\\
+3 & BN & Batch Normalization & Chuẩn hóa theo lô\\
+4 & CDD & Contrastive Domain Discrepancy & Độ lệch miền tương phản\\
+5 & CE & Cross-Entropy & Hàm mất mát entropy chéo\\
+6 & CI & Confidence Interval & Khoảng tin cậy\\
+7 & CNN & Convolutional Neural Network & Mạng nơ-ron tích chập\\
+8 & DF & Deep Fingerprinting & Kiến trúc CNN phân loại luồng mạng\\
+9 & FN & False Negative & Âm tính giả (\UNKNOWN{} bị đoán \KNOWN{})\\
+10 & FP & False Positive & Dương tính giả (\KNOWN{} bị đoán \UNKNOWN{})\\
+11 & MK-MMD & Multi-Kernel Maximum Mean Discrepancy & Độ lệch trung bình cực đại đa nhân\\
+12 & MLP & Multi-Layer Perceptron & Mạng nơ-ron nhiều lớp\\
+13 & SAM & Sharpness-Aware Minimization & Tối thiểu hóa có xét độ nhọn\\
+14 & SD & Standard Deviation & Độ lệch chuẩn\\
+15 & SupCon & Supervised Contrastive Learning & Học tương phản có giám sát\\
+16 & W/L & Win/Loss & Số lần thắng/thua trong so sánh ghép cặp\\
+\bottomrule
+\end{tabularx}
+\normalsize
+\clearpage
+
+\renewcommand{\contentsname}{MỤC LỤC}
+\tableofcontents
+\clearpage
+\renewcommand{\listtablename}{DANH MỤC CÁC BẢNG}
+\listoftables
+\renewcommand{\listfigurename}{DANH MỤC CÁC HÌNH VẼ}
+\listoffigures
+\clearpage
+
+%% ------------------------------------------------------------------ MỞ ĐẦU
+\section*{\centering MỞ ĐẦU}
+\addcontentsline{toc}{section}{MỞ ĐẦU}
+Căn cứ thuyết minh nhiệm vụ ``Nghiên cứu, phát triển giải pháp đảm bảo an toàn thông tin trong hệ thống quản lý, điều khiển vận hành công nghiệp'', mã số KC.01.04/21-30, để có cơ sở thực hiện các nội dung tiếp theo, nhóm nghiên cứu đã thực hiện công việc 1.1 ``Phát hiện luồng mạng chưa biết (Swizerland và Masque-500) bằng encoder học tương phản và hiệu chỉnh mẫu khó'', thuộc Nội dung 1 ``[tên nội dung cần điền]''. Trong báo cáo kết quả thực hiện công việc này, nhóm nghiên cứu chia làm 3 chương có nội dung chính như sau:
+\begin{itemize}
+\item \textbf{Chương 1: Bài toán và dữ liệu.} Phát biểu bài toán phân loại nhị phân luồng mạng theo hướng thế giới mở (\KNOWN/\UNKNOWN), mô tả hai nguồn dữ liệu Swizerland và Masque-500 và các thước đo đánh giá.
+\item \textbf{Chương 2: Phương pháp.} Trình bày encoder học tương phản kiểu DF, đầu phân loại BinaryMLP, quy trình hiệu chỉnh mẫu khó, các mode so sánh (trong đó có mode cho kết quả cao nhất là \code{fc_uniform_lr2e5}) và phương pháp đánh giá thống kê.
+\item \textbf{Chương 3: Kết quả thực nghiệm.} So sánh các phiên bản encoder, cấu trúc đầu phân loại, các biến thể hàm loss, mode mở khóa lớp \code{fc}, và đánh giá thống kê trên 5 lần chạy độc lập.
+\end{itemize}
+
+%% ------------------------------------------------------------------ CHƯƠNG 1
+\section{Bài toán và dữ liệu}
+\subsection{Phát biểu bài toán}
+Trong giám sát lưu lượng mạng, hệ thống thường chỉ được huấn luyện trên các nguồn lưu lượng đã biết, trong khi khi triển khai sẽ gặp thêm lưu lượng từ nguồn chưa từng thấy. Bài toán thế giới mở ở đây được đơn giản hóa thành phân loại nhị phân: lớp \KNOWN{} (nhãn $y=0$) là lưu lượng của nguồn dùng để huấn luyện bộ biểu diễn (Swizerland), lớp \UNKNOWN{} (nhãn $y=1$) là lưu lượng của nguồn mà bộ biểu diễn chưa từng thấy (Masque-500). Lớp \UNKNOWN{} được coi là lớp dương khi tính precision, recall và F1.
+
+Hình thức hóa: mỗi luồng là $\bsym{x}\in\mathbb{R}^{3\times 10\,000}$ (thời gian, hướng, kích thước của $10\,000$ gói); mô hình $f=h\circ g$ gồm encoder $g:\mathbb{R}^{3\times 10\,000}\to\mathbb{R}^{256}$ và đầu phân loại $h:\mathbb{R}^{256}\to\mathbb{R}^{2}$, dự đoán $\hat y=\arg\max_k h(g(\bsym{x}))_k$.
+
+Hai nguồn dùng chung 500 trang web và chỉ khác nhau ở cách thu thập, vì vậy mô hình phải phân biệt được nguồn thu thập chứ không phải phân biệt trang web. Sau khi có mô hình nền (baseline), nhóm nghiên cứu xem xét việc hiệu chỉnh mẫu khó: tiếp tục huấn luyện từ baseline để sửa các mẫu train bị đoán sai mà không phải huấn luyện lại từ đầu, đồng thời theo dõi việc sửa lỗi này có làm hỏng các mẫu đang đúng hay không.
+
+\subsection{Dữ liệu}
+Mỗi nguồn gồm 500 nhãn trang web, mỗi nhãn 100 file; mỗi dòng dữ liệu là một luồng gồm 10.000 gói với ba đặc trưng cho mỗi gói là thời gian, hướng và kích thước gói. Thông tin hai bộ dữ liệu được tổng hợp ở Bảng~\ref{tab:data}.
+
+\begin{table}[H]
+\centering
+\caption{Dữ liệu sử dụng trong thí nghiệm}\label{tab:data}
+\small
+\begin{tabularx}{\textwidth}{@{}l c c c c c@{}}
+\toprule
+Nguồn dữ liệu & Vai trò & Nhãn nhị phân & Số nhãn trang web & Số dòng train & Số dòng test\\\midrule
+swizerland-extracted & \KNOWN & 0 & 500 & 40.000 & 10.000\\
+masque-500-extracted & \UNKNOWN & 1 & 500 & 40.000 & 10.000\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textit{Nguồn: hai bộ dữ liệu trên Kaggle (swizerland-extracted, masque-500-extracted).}
+
+Với bài toán nhị phân, tập train của hai nguồn được gộp lại ($80.000$ dòng) rồi tách ngẫu nhiên $12.000$ dòng làm tập kiểm định (val), còn lại $68.000$ dòng để huấn luyện. Tập test là file test gốc của hai nguồn, gồm $20.000$ dòng ($10.000$ dòng mỗi lớp). Do tập test cân bằng nên độ chính xác thông thường (accuracy) trùng với độ chính xác cân bằng (BAcc).
+
+\subsection{Các thước đo đánh giá}
+Gọi $TP,FP,TN,FN$ là số mẫu theo quy ước lớp \UNKNOWN{} là lớp dương ($FP$: \KNOWN{} bị đoán \UNKNOWN{}; $FN$: \UNKNOWN{} bị đoán \KNOWN{}).
+\begin{itemize}
+\item \textbf{BAcc} (Balanced Accuracy) là trung bình của recall lớp \KNOWN{} và recall lớp \UNKNOWN{}; đây là thước đo chính, tính trên tập test:
+\begin{equation}\label{eq:bacc}
+\BAcc=\frac12\left(\underbrace{\frac{TN}{TN+FP}}_{\text{recall }\KNOWN}+\underbrace{\frac{TP}{TP+FN}}_{\text{recall }\UNKNOWN}\right).
+\end{equation}
+\item Precision, recall và F1 của lớp \UNKNOWN{}:
+\begin{equation}
+P=\frac{TP}{TP+FP},\qquad R=\frac{TP}{TP+FN},\qquad F_1=\frac{2PR}{P+R};
+\end{equation}
+tổng lỗi test $=FP+FN$.
+\item \textbf{Mẫu khó} là các mẫu train bị đoán sai tại thời điểm bắt đầu mỗi vòng sửa lỗi (khoảng 800 trong 68.000 mẫu với baseline). Gọi $\mathcal{H}$ là tập mẫu khó, $\mathcal{C}$ là tập mẫu đang đúng tại thời điểm đó và $\hat y'$ là dự đoán sau khi sửa. Ba thước đo là
+\begin{align}
+\text{tỉ lệ sửa lỗi}&=\frac{\bigl|\{i\in\mathcal{H}:\hat y_i'=y_i\}\bigr|}{|\mathcal{H}|},\\
+\text{tỉ lệ giữ mẫu đúng}&=\frac{\bigl|\{i\in\mathcal{C}:\hat y_i'=y_i\}\bigr|}{|\mathcal{C}|},\\
+\text{số lỗi mới}&=\bigl|\{i\in\mathcal{C}:\hat y_i'\neq y_i\}\bigr|.
+\end{align}
+\end{itemize}
+
+%% ------------------------------------------------------------------ CHƯƠNG 2
+\section{Phương pháp}
+\subsection{Tổng quan quy trình}
+Quy trình gồm ba bước (Hình~\ref{fig:pipeline}). Bước 1 huấn luyện encoder bằng học tương phản có giám sát (SupCon) \cite{khosla2020} chỉ trên dữ liệu Swizerland và sau đó đóng băng. Bước 2 huấn luyện đầu phân loại (baseline) trên embedding 256 chiều. Bước 3 là giai đoạn hiệu chỉnh mẫu khó, chạy trên toàn bộ tập train, với các mode khác nhau về phần được huấn luyện và hàm loss.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/pipeline.tex}}
+\caption{Sơ đồ quy trình huấn luyện và hiệu chỉnh mẫu khó}\label{fig:pipeline}
+\end{figure}
+
+\subsection{Encoder biểu diễn}
+Encoder là mạng tích chập kiểu Deep Fingerprinting \cite{sirinam2018}: bốn khối tích chập, sau đó là lớp tuyến tính \code{fc} chiếu véc-tơ $10.240$ chiều xuống embedding $256$ chiều ($10.240\times256+256=2.621.696$ tham số). Encoder được huấn luyện bằng hàm mất mát SupCon \cite{khosla2020} trên 500 nhãn trang web của Swizerland, chưa từng thấy dữ liệu Masque. Với một lô $I$ các mẫu, embedding chuẩn hóa $\bsym{z}_i$, $P(i)$ là tập các mẫu cùng nhãn với $i$ và $T$ là nhiệt độ:
+\begin{equation}\label{eq:supcon}
+\mathcal{L}_{\text{SupCon}}=\sum_{i\in I}\frac{-1}{|P(i)|}\sum_{p\in P(i)}\log\frac{\exp(\bsym{z}_i^{\top}\bsym{z}_p/T)}{\sum_{a\in I\setminus\{i\}}\exp(\bsym{z}_i^{\top}\bsym{z}_a/T)}.
+\end{equation}
+Nhóm nghiên cứu huấn luyện hai phiên bản (Bảng~\ref{tab:enc}); phiên bản 2 chỉ khác phiên bản 1 ở số dòng mỗi nhãn và số epoch.
+
+\begin{table}[H]
+\centering
+\caption{Hai phiên bản encoder}\label{tab:enc}
+\small
+\begin{tabularx}{\textwidth}{@{}X c c@{}}
+\toprule
+Tham số & Encoder v1 & Encoder v2\\\midrule
+Số dòng mỗi nhãn trang web dùng huấn luyện & 40 & 70\\
+Số epoch & 100 & 200\\
+Cấu hình tối ưu & \multicolumn{2}{c}{SGD, lr $0{,}1$, cosine, warm-up 10 epoch, batch 32, $T=0{,}1$}\\
+Thời gian huấn luyện & 5.744 giây ($\approx1{,}6$ giờ) & 5,74 giờ (102 giây/epoch)\\
+1-NN trên 500 lớp trang web (val lấy từ train) & 88,64\% & 91,22\%\\
+SHA-256 của file trọng số & \code{e88fce38…} & \code{2cfaa8b1…}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textit{1-NN: độ chính xác nhận ra trang web trong 500 lớp bằng láng giềng gần nhất trên embedding.}
+
+\subsection{Đầu phân loại và baseline}
+Đầu phân loại BinaryMLP gồm Linear $256\to256$, BatchNorm, ReLU, Dropout $0{,}3$ và Linear $256\to2$ ($66.818$ tham số). Baseline được huấn luyện 100 epoch trên embedding của encoder đóng băng (Adam \cite{kingma2015}, lr $10^{-3}$, batch 128 cân bằng hai lớp, dừng sớm theo BAcc trên val với patience 15). Ngưỡng quyết định được chọn trên val rồi giữ cố định. Với mỗi seed, baseline chỉ được huấn luyện một lần.
+
+\subsection{Giai đoạn hiệu chỉnh mẫu khó và các mode}
+Giai đoạn này xuất phát từ trọng số baseline và chạy tối đa 25 vòng, mỗi vòng 2 epoch, trên toàn bộ $68.000$ mẫu train (batch 128 cân bằng lớp, Adam, cắt gradient 5,0, dừng sớm sau 5 vòng không tiến bộ). Đầu mỗi vòng, các mẫu đang bị đoán sai được ghi lại là mẫu khó để theo dõi tỉ lệ sửa lỗi. Checkpoint được chọn là vòng có tỉ lệ sửa lỗi cao nhất trong các vòng mà BAcc trên val không thấp hơn baseline quá $0{,}002$, tức
+\begin{equation}
+r^{\star}=\operatorname*{arg\,max}_{r\,:\,\BAcc_{\text{val}}(r)\,\ge\,\BAcc_{\text{val}}^{\text{base}}-0{,}002}\ \text{tỉ lệ sửa lỗi}(r).
+\end{equation}
+Các mode được so sánh ở Bảng~\ref{tab:modes}. Hàm loss tổng quát của giai đoạn này là
+\begin{equation}\label{eq:loss}
+\mathcal{L}=\frac1N\sum_{i=1}^{N}w_i\,\ell_{\text{CE}}\bigl(h(g(\bsym{x}_i)),y_i\bigr)+\lambda(t)\,\widehat{\mathrm{MMD}}^2_{k}\bigl(\mathcal{Z}_{\mathcal{H}},\mathcal{Z}_{\mathcal{C}}\bigr),
+\end{equation}
+trong đó $w_i=1$ với mode uniform; $w_i=5$ cho mẫu khó với các mode hard-aware; $\lambda(t)=0$ ở mode uniform và tăng dần tới $\lambda$ trong 5 vòng đầu ở mode ramp. Số hạng phạt MK-MMD \cite{gretton2012} giữa biểu diễn mẫu khó $\mathcal{Z}_{\mathcal{H}}$ và mẫu đúng cùng lớp $\mathcal{Z}_{\mathcal{C}}$ dùng nhân tổ hợp $k=\sum_{m}\beta_m k_{\sigma_m}$:
+\begin{equation}
+\widehat{\mathrm{MMD}}^2_k(\mathcal{A},\mathcal{B})=\frac{1}{|\mathcal{A}|^2}\sum_{a,a'}k(a,a')-\frac{2}{|\mathcal{A}||\mathcal{B}|}\sum_{a,b}k(a,b)+\frac{1}{|\mathcal{B}|^2}\sum_{b,b'}k(b,b').
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Các mode hiệu chỉnh mẫu khó}\label{tab:modes}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l X X@{}}
+\toprule
+Mode & Phần được huấn luyện & Hàm loss & Tham số chính\\\midrule
+\code{uniform_finetune} & Head & Cross-entropy thường, mọi mẫu trọng số 1 & Head: Adam, lr $3\cdot10^{-4}$, weight decay $10^{-4}$\\
+\code{hard_aware_mkmmd_ramp_l010} & Head & CE (mẫu khó trọng số 5) cộng phạt MK-MMD kéo biểu diễn mẫu khó về mẫu đúng cùng lớp & $\lambda=0{,}10$, tăng dần trong 5 vòng đầu\\
+\code{fc_uniform_lr2e5} & Head và lớp \code{fc} của encoder & Cross-entropy thường, mọi mẫu trọng số 1 & Head: lr $3\cdot10^{-4}$; \code{fc}: lr $2\cdot10^{-5}$, không weight decay\\
+\code{fc_ramp_l010_lr2e5} & Head và lớp \code{fc} của encoder & Như \code{hard_aware_mkmmd_ramp_l010} & Như hai dòng trên\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mode \code{uniform_finetune} là mốc đối chứng: chỉ huấn luyện đầu phân loại và encoder đóng băng hoàn toàn. Mode \code{hard_aware_mkmmd_ramp_l010} thêm số hạng phạt MK-MMD; ngoài ra nhóm nghiên cứu còn thử biến thể CDD \cite{kang2019} và việc huấn luyện có SAM \cite{foret2021}. Hai kỹ thuật quên có chọn lọc Bad Teaching \cite{chundawat2023} và Boundary Shrink \cite{chen2023} được thử như hai mode phụ trong giai đoạn đầu của dự án.
+
+\subsubsection{Mode \texttt{fc\_uniform\_lr2e5}}
+Đây là mode cho kết quả cao nhất. Hàm loss là cross-entropy thường ($w_i=1$, $\lambda=0$ trong \eqref{eq:loss}), giống hệt \code{uniform_finetune}. Điểm khác duy nhất là lớp \code{fc} của encoder (Linear $10.240\to256$, $2.621.696$ tham số) cũng được cập nhật. Với $\bsym{u}_i\in\mathbb{R}^{10.240}$ là đầu ra cố định của bốn khối tích chập, mô hình được tối ưu theo
+\begin{equation}
+\min_{\theta_h,\;W,\bsym{b}}\ \frac1N\sum_{i}\ell_{\text{CE}}\Bigl(h_{\theta_h}\bigl(W\bsym{u}_i+\bsym{b}\bigr),\,y_i\Bigr),\qquad \eta_h=3\cdot10^{-4},\ \eta_{W}=2\cdot10^{-5},
+\end{equation}
+song song với đầu phân loại, cả hai khởi đầu từ trọng số baseline. Bốn khối tích chập vẫn đóng băng: $\bsym{u}_i$ được tính trước và lưu cache (fp16), BatchNorm ở chế độ eval và dropout của encoder bị tắt. Vì vậy chênh lệch giữa \code{fc_uniform_lr2e5} và \code{uniform_finetune} là tác dụng của việc cho phép lớp \code{fc} thay đổi.
+
+\subsection{Phương pháp đánh giá thống kê}
+Để đánh giá độ ổn định của kết quả, nhóm nghiên cứu đẩy 5 lần chạy độc lập lên Kaggle, mỗi lần dùng một seed khác nhau cho việc huấn luyện baseline (seed 43 đến 47). Mỗi lần chạy gồm baseline, \code{uniform_finetune} và \code{fc_uniform_lr2e5}, mỗi mode có 5 lần lặp giai đoạn sửa lỗi. Đơn vị thống kê là một lần chạy, tức giá trị trung bình của 5 lần lặp trong lần chạy đó ($n=5$). Kết quả của seed 42 từ lượt chạy trước được dùng làm tham chiếu và không tính vào khối 5 lần chạy chính.
+\begin{itemize}
+\item \textbf{Thống kê mô tả:} trung bình $\bar x$, độ lệch chuẩn $s$, sai số chuẩn, nhỏ nhất, lớn nhất, hệ số biến thiên $\mathrm{CV}=s/\bar x$ và khoảng tin cậy 95\% theo phân phối Student $t$ với $n-1$ bậc tự do:
+\begin{equation}
+\bar x\ \pm\ t_{0{,}975,\,n-1}\,\frac{s}{\sqrt n}.
+\end{equation}
+\item \textbf{So sánh ghép cặp} giữa hai mode trong cùng lần chạy: với hiệu $d_j=a_j-b_j$, hiệu trung bình $\bar d$ và khoảng tin cậy 95\% của $\bar d$, thống kê t ghép cặp và cỡ hiệu ứng Cohen $d_z$:
+\begin{equation}
+t=\frac{\bar d}{s_d/\sqrt n},\qquad d_z=\frac{\bar d}{s_d};
+\end{equation}
+kiểm định hoán vị dấu chính xác (với $n=5$ giá trị $p$ nhỏ nhất đạt được là $2/2^5=0{,}0625$) và số lần thắng/thua (W/L).
+\item Các giá trị $p$ chưa hiệu chỉnh đa so sánh. Do $n$ nhỏ, nhóm nghiên cứu dựa chủ yếu vào khoảng tin cậy, cỡ hiệu ứng và tính nhất quán qua các lần chạy.
+\end{itemize}
+
+%% ------------------------------------------------------------------ CHƯƠNG 3
+\section{Kết quả thực nghiệm}
+\subsection{Ảnh hưởng của encoder}
+Nhóm nghiên cứu đo lại cùng một đầu phân loại trên hai phiên bản encoder đóng băng (10 seed baseline khác nhau, so sánh ghép cặp theo seed). Kết quả ở Bảng~\ref{tab:encoder} cho thấy chỉ riêng việc huấn luyện lại encoder với nhiều dữ liệu và nhiều epoch hơn đã làm tăng test BAcc khoảng 2,3 điểm phần trăm với head h256, và tăng ở cả 10 seed.
+
+\begin{table}[H]
+\centering
+\caption{Test BAcc theo phiên bản encoder (encoder đóng băng, trung bình 10 seed)}\label{tab:encoder}
+\small
+\begin{tabularx}{\textwidth}{@{}l l c c c@{}}
+\toprule
+Head & Mode & Encoder v1 & Encoder v2 & Chênh lệch (v2 $-$ v1)\\\midrule
+h256 & baseline & 0,9574 & 0,9833 & $+0{,}0258$ (10/0)\\
+h256 & uniform\_finetune & 0,9630 & 0,9855 & $+0{,}0225$ (10/0)\\
+h256x2 & baseline & 0,9699 & 0,9867 & $+0{,}0168$ (10/0)\\
+h256x2 & uniform\_finetune & 0,9750 & 0,9891 & $+0{,}0141$ (10/0)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textit{Trong ngoặc là số seed v2 tốt hơn/kém hơn v1. h256x2 là head có hai lớp ẩn 256. Giá trị $p$ của kiểm định hoán vị dấu đều bằng $0{,}002$ (giá trị nhỏ nhất với $n=10$).}
+
+Với encoder v1, độ chính xác trên train, val và test của baseline chỉ vào khoảng 96--97\% ($0{,}9687$ / $0{,}9627$ / $0{,}9592$), nghĩa là mô hình chưa khớp đủ (underfit) chứ không phải quá khớp: embedding chưa mang đủ thông tin cho bài toán. Điều này giải thích vì sao chất lượng embedding là yếu tố chính. Encoder v2 có 1-NN cao hơn ($91{,}22\%$ so với $88{,}64\%$) và đạt BAcc cao hơn ở mọi cấu hình.
+
+\subsection{Ảnh hưởng của cấu trúc đầu phân loại}
+Trên encoder v1, nhóm nghiên cứu so sánh bốn cấu hình đầu phân loại (10 seed, mỗi seed có baseline riêng; Bảng~\ref{tab:head}). Độ sâu quan trọng hơn độ rộng: h256x2 và h512 có số tham số tương đương (khoảng 133.000) nhưng h256x2 tăng gấp khoảng 4 lần mức tăng của h512. Cấu hình h512x2 chỉ hơn h256x2 thêm $0{,}0017$ nhưng chậm gấp khoảng 5 lần, vì vậy h256x2 được chọn làm cấu hình đóng băng tốt nhất. Đầu phân loại tuyến tính chỉ đạt khoảng $0{,}79$, chứng tỏ embedding không tách được tuyến tính.
+
+\begin{table}[H]
+\centering
+\caption{Test BAcc theo cấu trúc đầu phân loại (encoder v1 đóng băng, 10 seed)}\label{tab:head}
+\small
+\begin{tabularx}{\textwidth}{@{}l c c c c@{}}
+\toprule
+Head & Số tham số & Baseline & Sau uniform\_finetune & Chênh so với h256\\\midrule
+h256 (mốc) & 67 nghìn & $0{,}9574\pm0{,}0020$ & $0{,}9630\pm0{,}0013$ & --\\
+h512 & 134 nghìn & 0,9608 & 0,9662 & $+0{,}0032$ (9/1)\\
+h256x2 & 133 nghìn & 0,9699 & 0,9750 & $+0{,}0121$ (10/0)\\
+h512x2 & 397 nghìn & 0,9717 & 0,9767 & $+0{,}0137$ (10/0)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textit{Chênh lệch tính trên mức sau uniform\_finetune, ghép cặp theo seed.}
+
+\subsection{Các biến thể hàm loss và tối ưu}
+Trên encoder v1 (đóng băng), nhóm nghiên cứu thử các biến thể ngoài cross-entropy thường: trọng số mẫu khó, MK-MMD với các giá trị $\lambda$ và có khởi động dần (warm-up), CDD và SAM (Bảng~\ref{tab:loss}). Tất cả đều dùng chung baseline, ngân sách 25 vòng $\times$ 2 epoch và tiêu chí chọn vòng; kết quả là trung bình 10 seed.
+
+\begin{table}[H]
+\centering
+\caption{Test BAcc của các biến thể hàm loss và tối ưu (encoder v1 đóng băng, 10 seed)}\label{tab:loss}
+\small
+\begin{tabularx}{\textwidth}{@{}l X c@{}}
+\toprule
+Nhóm & Mode & Test BAcc\\\midrule
+Đối chứng & uniform\_finetune & 0,9643\\
+Trọng số mẫu khó & hard\_weighted\_ce & 0,9638\\
+MK-MMD không warm-up & hard\_aware\_mkmmd ($\lambda=0{,}1$) & 0,9649\\
+MK-MMD có warm-up & $\lambda=0{,}02\,/\,0{,}05\,/\,0{,}10\,/\,0{,}20$ & 0,9657 / 0,9656 / 0,9655 / 0,9650\\
+CDD & $\mu=0{,}5\,/\,\mu=1{,}0$ & 0,9659 / 0,9652\\
+SAM & $\rho=0{,}05\,/\,\rho=0{,}10$ (trên uniform) & 0,9639 / 0,9627\\
+SAM kèm MK-MMD & $\lambda=0{,}10,\ \rho=0{,}05$ & 0,9640\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các biến thể MK-MMD và CDD chỉ cho chênh lệch rất nhỏ so với mốc (tốt nhất là CDD $\mu=0{,}5$, $+0{,}0016$) và không biến thể nào vượt \code{uniform_finetune} có ý nghĩa sau khi hiệu chỉnh đa so sánh. Thay đổi $\lambda$ trong khoảng $0{,}02$--$0{,}20$ hầu như không ảnh hưởng. SAM làm kết quả xấu đi ($\rho=0{,}10$ kém mốc $0{,}0016$, kém ở cả 10 seed). Trên encoder v2, \code{hard_aware_mkmmd_ramp_l010} thấp hơn \code{uniform_finetune} $0{,}0011$ ($p=0{,}008$). Do đó nhóm nghiên cứu chọn cross-entropy thường làm hướng tiếp tục.
+
+\subsection{Mở khóa lớp \texttt{fc} của encoder}
+Trên encoder v2, nhóm nghiên cứu so sánh các mode đóng băng với hai mode mở khóa lớp \code{fc} (10 seed, kernel T4; Bảng~\ref{tab:fc}). Mode \code{fc_uniform_lr2e5} đạt test BAcc $0{,}9953$, cao hơn \code{uniform_finetune} $0{,}0094$ ở cả 10 seed ($p=0{,}002$) và giảm tổng lỗi test từ $332$ xuống còn $94{,}5$ (giảm $72\%$ so với baseline). Hai lớp được cân bằng (recall mỗi lớp $0{,}9953$).
+
+\begin{table}[H]
+\centering
+\caption{Kết quả các mode trên encoder v2 (10 seed)}\label{tab:fc}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l c c c c c@{}}
+\toprule
+Mode & Test BAcc & \makecell{Recall\\\KNOWN} & \makecell{Recall\\\UNKNOWN} & \makecell{Tổng lỗi\\test} & \makecell{So với\\uniform\_finetune}\\\midrule
+baseline (head h256) & 0,9834 & 0,9794 & 0,9874 & 332,0 & --\\
+uniform\_finetune & 0,9859 & 0,9841 & 0,9876 & 282,5 & mốc\\
+hard\_aware\_mkmmd\_ramp\_l010 & 0,9848 & 0,9863 & 0,9832 & 304,4 & $-0{,}0011$ (2/8)\\
+\textbf{fc\_uniform\_lr2e5} & \textbf{0,9953} & \textbf{0,9953} & \textbf{0,9953} & \textbf{94,5} & $+0{,}0094$ (10/0)\\
+fc\_ramp\_l010\_lr2e5 & 0,9929 & 0,9934 & 0,9924 & 141,5 & $+0{,}0070$ (10/0)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textit{Nguồn: kernel tung-unfreeze-fc-enc2 (T4). Kernel được chạy hai lần độc lập cho kết quả khớp (fc\_uniform $0{,}9955$ và $0{,}9953$).}
+
+Khi lớp \code{fc} được mở khóa, uniform tốt hơn ramp\_l010 ($+0{,}0024$), tức là số hạng phạt MK-MMD không đóng góp thêm. Trên encoder v1, mở khóa \code{fc} cho $0{,}9884$ (4 seed) và mở khóa thêm khối tích chập cuối (block 4) cho $0{,}9966$--$0{,}9971$ (3 seed), nhưng số seed ít nên chỉ có giá trị tham khảo.
+
+\subsection{Đánh giá thống kê trên 5 lần chạy độc lập}
+Kết quả từng lần chạy (mỗi dòng là một seed baseline, giá trị là trung bình 5 lần lặp) được trình bày ở Bảng~\ref{tab:runs} và Hình~\ref{fig:seeds}; thống kê mô tả ở Bảng~\ref{tab:desc} và kiểm định ghép cặp ở Bảng~\ref{tab:paired}.
+
+\begin{table}[H]
+\centering
+\caption{Test BAcc của từng lần chạy}\label{tab:runs}
+\small
+\begin{tabularx}{\textwidth}{@{}c c c c c c@{}}
+\toprule
+Seed baseline & Baseline & uniform\_finetune & fc\_uniform\_lr2e5 & $\Delta$ fc $-$ uniform & \makecell{Tổng lỗi\\test (fc)}\\\midrule
+43 & 0,9829 & 0,9850 & 0,9955 & $+0{,}0106$ & 89,6\\
+44 & 0,9824 & 0,9842 & 0,9953 & $+0{,}0111$ & 93,2\\
+45 & 0,9839 & 0,9859 & 0,9949 & $+0{,}0090$ & 102,0\\
+46 & 0,9847 & 0,9861 & 0,9948 & $+0{,}0087$ & 104,0\\
+47 & 0,9844 & 0,9860 & 0,9954 & $+0{,}0094$ & 91,6\\\midrule
+42* & 0,9834 & 0,9861 & 0,9952 & $+0{,}0091$ & 95,6\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textit{(*) Seed 42 là lượt chạy trước, dùng làm tham chiếu, không nằm trong khối 5 lần chạy chính.}
+
+\begin{figure}[H]
+\centering
+\input{figures/seeds_plot.tex}
+\caption{Test BAcc của ba mode theo từng seed baseline}\label{fig:seeds}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Thống kê mô tả giữa 5 lần chạy (seed 43--47)}\label{tab:desc}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l c c c c c@{}}
+\toprule
+Thước đo & Mode & Trung bình & SD & Min & Max & CI 95\%\\\midrule
+\multirow{3}{*}{Test BAcc} & baseline & 0,9837 & 0,0010 & 0,9824 & 0,9847 & [0,9824; 0,9849]\\
+ & uniform\_finetune & 0,9855 & 0,0008 & 0,9842 & 0,9861 & [0,9844; 0,9865]\\
+ & fc\_uniform\_lr2e5 & 0,9952 & 0,0003 & 0,9948 & 0,9955 & [0,9948; 0,9956]\\\midrule
+\multirow{3}{*}{Recall \KNOWN} & baseline & 0,9800 & 0,0026 & 0,9769 & 0,9826 & [0,9767; 0,9833]\\
+ & uniform\_finetune & 0,9823 & 0,0045 & 0,9768 & 0,9864 & [0,9767; 0,9878]\\
+ & fc\_uniform\_lr2e5 & 0,9957 & 0,0008 & 0,9948 & 0,9965 & [0,9948; 0,9966]\\\midrule
+\multirow{3}{*}{Recall \UNKNOWN} & baseline & 0,9873 & 0,0009 & 0,9868 & 0,9888 & [0,9862; 0,9884]\\
+ & uniform\_finetune & 0,9886 & 0,0029 & 0,9859 & 0,9917 & [0,9851; 0,9922]\\
+ & fc\_uniform\_lr2e5 & 0,9947 & 0,0013 & 0,9931 & 0,9960 & [0,9931; 0,9963]\\\midrule
+\multirow{3}{*}{Tổng lỗi test} & baseline & 327,0 & 19,7 & 306,0 & 352,0 & [302,5; 351,5]\\
+ & uniform\_finetune & 291,0 & 16,9 & 277,4 & 316,0 & [270,0; 312,0]\\
+ & fc\_uniform\_lr2e5 & 96,1 & 6,5 & 89,6 & 104,0 & [88,0; 104,1]\\\midrule
+\multirow{2}{*}{Tỉ lệ sửa lỗi} & uniform\_finetune & 0,387 & 0,011 & 0,370 & 0,400 & [0,373; 0,401]\\
+ & fc\_uniform\_lr2e5 & 0,950 & 0,007 & 0,942 & 0,957 & [0,942; 0,959]\\\midrule
+\multirow{2}{*}{\makecell[l]{Thời gian/\\repeat (s)}} & uniform\_finetune & 90,9 & 14,2 & 75,7 & 110,5 & [73,3; 108,6]\\
+ & fc\_uniform\_lr2e5 & 170,4 & 24,5 & 138,1 & 206,6 & [140,1; 200,8]\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textit{SD là độ lệch chuẩn giữa 5 lần chạy; CI 95\% tính theo phân phối Student $t$ (4 bậc tự do).}
+
+\begin{table}[H]
+\centering
+\caption{Kiểm định so sánh ghép cặp giữa các mode ($n=5$)}\label{tab:paired}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}X c c c c c c c@{}}
+\toprule
+Thước đo / so sánh (A $-$ B) & $\bar\Delta$ & CI 95\% của $\Delta$ & $t$ & $p$ (t-test) & $p$ (hoán vị) & $d_z$ & W/L\\\midrule
+Test BAcc fc\_uniform $-$ uniform\_finetune & $+0{,}0097$ & [0,0084; 0,0111] & 20,5 & $<0{,}001$ & 0,0625 & 9,2 & 5/0\\
+Test BAcc fc\_uniform $-$ baseline & $+0{,}0115$ & [0,0100; 0,0131] & 21,3 & $<0{,}001$ & 0,0625 & 9,5 & 5/0\\
+Test BAcc uniform\_finetune $-$ baseline & $+0{,}0018$ & [0,0015; 0,0021] & 15,4 & $<0{,}001$ & 0,0625 & 6,9 & 5/0\\
+Recall \KNOWN{} fc\_uniform $-$ uniform\_finetune & $+0{,}0134$ & [0,0088; 0,0181] & 8,1 & 0,001 & 0,0625 & 3,6 & 5/0\\
+Recall \UNKNOWN{} fc\_uniform $-$ uniform\_finetune & $+0{,}0060$ & [0,0040; 0,0081] & 8,2 & 0,001 & 0,0625 & 3,7 & 5/0\\
+Tổng lỗi test fc\_uniform $-$ uniform\_finetune & $-194{,}9$ & [$-221{,}3$; $-168{,}5$] & $-20{,}5$ & $<0{,}001$ & 0,0625 & $-9{,}2$ & 0/5\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textit{W/L là số lần chạy mà mode A hơn/kém mode B. Với $n=5$, $p$ hoán vị dấu nhỏ nhất đạt được là $0{,}0625$ nên $p$ t-test chỉ mang tính tham khảo, vì giả định phân phối chuẩn của hiệu số khó kiểm chứng với 5 điểm. Các $p$ chưa hiệu chỉnh đa so sánh.}
+
+\medskip
+\noindent\textbf{Nhận xét.} Trên 5 lần chạy, test BAcc trung bình của baseline, \code{uniform_finetune} và \code{fc_uniform_lr2e5} lần lượt là $0{,}9837$, $0{,}9855$ và $0{,}9952$. Mode \code{fc_uniform_lr2e5} cao hơn \code{uniform_finetune} $+0{,}0097$ (CI 95\% $[0{,}0084;0{,}0111]$) và cao hơn baseline $+0{,}0115$ (CI 95\% $[0{,}0100;0{,}0131]$), thắng ở cả 5/5 lần chạy với cỡ hiệu ứng rất lớn ($d_z\approx9{,}2$). Mode này cũng ổn định nhất: SD giữa các lần chạy chỉ $0{,}0003$ so với $0{,}0010$ của baseline. Tổng lỗi test trung bình giảm từ $327$ (baseline) và $291$ (\code{uniform_finetune}) xuống $96$, tức giảm khoảng $71\%$ so với baseline. Mức cải thiện của \code{uniform_finetune} so với baseline nhỏ hơn nhiều ($+0{,}0018$).
+
+Về phía mẫu khó, \code{fc_uniform_lr2e5} sửa được $95{,}0\%$ mẫu khó (so với $38{,}7\%$ của \code{uniform_finetune}) và giữ $99{,}93\%$ mẫu đang đúng; số lỗi train còn lại giảm từ $828$ (baseline) xuống $89$, độ chính xác train đạt $0{,}9987$. Lưu ý rằng số lỗi mới (mẫu đang đúng bị làm sai) của mode này dao động mạnh giữa các lần chạy (trung bình $47{,}2$, từ $16{,}8$ đến $80{,}2$).
+
+\subsection{Chi phí tính toán}
+Trên GPU T4, giai đoạn sửa lỗi của \code{fc_uniform_lr2e5} mất trung bình 170 giây mỗi lần lặp, bằng khoảng $1{,}9$ lần \code{uniform_finetune} (91 giây). Thời gian này chưa bao gồm huấn luyện baseline và tạo cache đầu ra khối tích chập; vì phải cập nhật thêm lớp \code{fc}, chi phí huấn luyện thêm cao hơn chỉ huấn luyện head nhưng vẫn nhỏ so với việc huấn luyện lại encoder (5,74 giờ).
+
+\subsection{Hạn chế và lưu ý}
+\begin{itemize}
+\item \textbf{Phạm vi biến thiên.} Giữa 5 lần chạy chỉ thay đổi seed của baseline (và 5 lần lặp trong mỗi lần chạy). Cách chia tập train/val/test và encoder được giữ cố định, nên khoảng tin cậy chưa phản ánh sự biến thiên do dữ liệu hoặc encoder. Baseline chỉ là một lần huấn luyện cho mỗi seed.
+\item Mode \code{fc_uniform_lr2e5} không còn là encoder đóng băng hoàn toàn. Lớp \code{fc} được tinh chỉnh bằng nhãn \KNOWN/\UNKNOWN, tức là dữ liệu Masque có tham gia huấn luyện một phần của encoder (trong khi encoder tiền huấn luyện chưa thấy Masque). Kết quả này vì thế không so sánh trực tiếp được với các mode đóng băng về mức độ ``chưa thấy dữ liệu lạ''.
+\item Tập val không độc lập với encoder: encoder đã học khoảng $87\%$ dòng train của Swizerland (gồm cả phần val), nên chỉ dùng test BAcc để so sánh.
+\item \textbf{Trùng lặp train/test.} Đã kiểm tra bằng băm từng dòng: không có dòng test nào trùng hệt với train; khoảng $0{,}1\%$ có cùng chuỗi (hướng, kích thước gói). Việc gần trùng (cùng phiên hoặc cùng trang web) chưa kiểm tra được vì dữ liệu không có thông tin phiên.
+\item Các giá trị $p$ chưa hiệu chỉnh đa so sánh và, với $n=5$, kiểm định hoán vị dấu không thể cho $p$ nhỏ hơn $0{,}0625$.
+\end{itemize}
+
+%% ------------------------------------------------------------------ KẾT LUẬN
+\section*{\centering KẾT LUẬN VÀ KIẾN NGHỊ}
+\addcontentsline{toc}{section}{KẾT LUẬN VÀ KIẾN NGHỊ}
+Sau thời gian thực hiện, nhóm nghiên cứu đã hoàn thành công việc 1.1 ``Phát hiện luồng mạng chưa biết bằng encoder học tương phản và hiệu chỉnh mẫu khó'', đảm bảo yêu cầu về nội dung và tiến độ đề ra. Trong báo cáo kết quả thực hiện công việc này, nhóm nghiên cứu đã trình bày các nội dung thực hiện và kết quả đạt được. Các nội dung công việc đã hoàn thành bao gồm:
+\begin{enumerate}
+\item Xây dựng quy trình phân loại nhị phân \KNOWN/\UNKNOWN{} trên luồng mạng gồm encoder học tương phản kiểu DF, đầu phân loại BinaryMLP và giai đoạn hiệu chỉnh mẫu khó, kèm bộ thước đo cho cả mẫu khó (tỉ lệ sửa lỗi, giữ mẫu đúng, lỗi mới).
+\item Chất lượng encoder là yếu tố chính: huấn luyện lại encoder (70 dòng mỗi nhãn, 200 epoch, 1-NN từ $88{,}64\%$ lên $91{,}22\%$) làm tăng test BAcc khoảng $2{,}3$ điểm phần trăm khi vẫn đóng băng; đầu phân loại sâu hơn (h256x2) cho thêm khoảng $0{,}3$ điểm.
+\item Các biến thể hàm loss (MK-MMD, CDD, trọng số mẫu khó) và SAM không cho cải thiện có ý nghĩa so với cross-entropy thường; SAM làm xấu đi.
+\item Mode tốt nhất là \code{fc_uniform_lr2e5} (cross-entropy thường, huấn luyện đầu phân loại và lớp \code{fc} của encoder). Trên 5 lần chạy độc lập, test BAcc đạt $0{,}9952\pm0{,}0003$ so với $0{,}9855$ của \code{uniform_finetune} và $0{,}9837$ của baseline; thắng 5/5 lần chạy, tổng lỗi test giảm khoảng $71\%$ so với baseline.
+\end{enumerate}
+Các kết quả đạt được trong nội dung này là căn cứ để nhóm nghiên cứu thực hiện các nội dung nghiên cứu tiếp theo của đề tài. Nhóm nghiên cứu kiến nghị:
+\begin{itemize}
+\item Kiểm tra rò rỉ gần trùng giữa train và test bằng cách chia dữ liệu theo nhóm (theo trang web hoặc theo phiên thu thập) và đo lại mode \code{fc_uniform_lr2e5} trên cách chia này.
+\item Thử kết hợp mở khóa lớp \code{fc} với đầu phân loại sâu h256x2, và mở khóa khối tích chập cuối trên encoder v2 (hiện mới có số liệu trên encoder v1 với 3 seed).
+\item Đánh giá trên nguồn \UNKNOWN{} khác (không chỉ Masque-500) để xác nhận mức cải thiện không phụ thuộc vào một nguồn cụ thể.
+\item Mở rộng thiết kế lặp lại để biến thiên bao gồm cả cách chia dữ liệu và encoder, thay vì chỉ seed của baseline.
+\end{itemize}
+
+%% ------------------------------------------------------------------ TLTK
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
+\bibitem{sirinam2018} P. Sirinam, M. Imani, M. Juarez, M. Wright, ``Deep Fingerprinting: Undermining Website Fingerprinting Defenses with Deep Learning,'' in \textit{Proc. ACM CCS}, 2018.
+\bibitem{khosla2020} P. Khosla et al., ``Supervised Contrastive Learning,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2020.
+\bibitem{gretton2012} A. Gretton, K. M. Borgwardt, M. J. Rasch, B. Schölkopf, A. Smola, ``A Kernel Two-Sample Test,'' \textit{Journal of Machine Learning Research}, vol. 13, pp. 723--773, 2012.
+\bibitem{kang2019} G. Kang, L. Jiang, Y. Yang, A. G. Hauptmann, ``Contrastive Adaptation Network for Unsupervised Domain Adaptation,'' in \textit{Proc. IEEE/CVF CVPR}, 2019.
+\bibitem{foret2021} P. Foret, A. Kleiner, H. Mobahi, B. Neyshabur, ``Sharpness-Aware Minimization for Efficiently Improving Generalization,'' in \textit{Proc. ICLR}, 2021.
+\bibitem{chundawat2023} V. S. Chundawat, A. K. Tarun, M. Mandal, M. Kankanhalli, ``Can Bad Teaching Induce Forgetting? Unlearning in Deep Networks using an Incompetent Teacher,'' in \textit{Proc. AAAI}, 2023.
+\bibitem{chen2023} M. Chen, W. Gao, G. Liu, K. Peng, C. Wang, ``Boundary Unlearning: Rapid Forgetting of Deep Networks via Shifting the Decision Boundary,'' in \textit{Proc. IEEE/CVF CVPR}, 2023.
+\bibitem{kingma2015} D. P. Kingma, J. Ba, ``Adam: A Method for Stochastic Optimization,'' in \textit{Proc. ICLR}, 2015.
+\end{thebibliography}
+\end{document}
