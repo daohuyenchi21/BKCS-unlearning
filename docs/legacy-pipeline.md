@@ -7,13 +7,9 @@
 
 ## 3. Dữ liệu Google Drive
 
-Folder dữ liệu gốc:
+> Link folder Drive gốc đã được gỡ khỏi tài liệu này (thông tin riêng tư, không public). Liên hệ nhóm nghiên cứu nếu cần quyền truy cập.
 
-```text
-[REDACTED - private Drive link removed from history]
-```
-
-Trong Colab, folder này đã được mount qua Google Drive shortcut. Tên folder chính xác từng gặp trong log là:
+Trong Colab, folder dữ liệu đã được mount qua Google Drive shortcut. Tên folder chính xác từng gặp trong log là:
 
 ```text
 /content/drive/MyDrive/Traffic FingerPrinting 
