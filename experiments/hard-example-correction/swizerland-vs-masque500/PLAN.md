@@ -220,3 +220,25 @@ Nhận xét:
 - Mở khóa `fc` còn thêm ~+0.009 so với đóng băng.
 
 Lưu ý: (1) val Known của head không còn độc lập với encoder (encoder đã học ~87% dòng train Swizerland, gồm phần val); chỉ dùng test BAcc để so sánh. (2) Chưa thử `fc` + `h256x2`, chưa thử block 4 trên encoder mới. (3) Gần trùng train/test vẫn chưa kiểm chứng được. (4) p-value chưa hiệu chỉnh đa so sánh; bản 2 của `tung-head-enc2` chưa tải (cùng mã/encoder với bản 1).
+
+## Lượt chạy 6: xác nhận `fc_uniform_lr2e5` trên 5 seed baseline độc lập
+
+Động cơ: lượt chạy 5 (`tung-unfreeze-fc-enc2`) chỉ train head baseline **một lần** (seed 42) rồi lặp giai đoạn sửa lỗi 10 lần; mọi so sánh ghép cặp đều nằm trong cùng một baseline, nên chênh lệch quan sát được có thể do riêng khởi tạo seed 42 mà có. Lượt này train lại head baseline với 5 seed khác (`43`–`47`), mỗi seed độc lập chạy 5 repeat giai đoạn sửa lỗi (seed `42`–`46`), để xem `fc_uniform_lr2e5` còn vượt `uniform_finetune` khi đổi cả khởi tạo/batch order của baseline hay không.
+
+Mã: `experiments/build_fc_seeds.py` sinh 5 script Kaggle `experiments/build/exp_fc_seed{43..47}.py` (giống kernel `tung-unfreeze-fc-enc2` của lượt chạy 5, chỉ đổi seed train baseline và số repeat 10 → 5); kernel `tung-fc-seed{43..47}` (T4), encoder v2 giữ nguyên (SHA-256 `2cfaa8b1…`). `analyze_seeds.py` đọc `outputs/fc_seed{43..47}/**/summary.json`, tính thống kê mô tả và kiểm định ghép cặp theo seed, xuất `outputs/son_tung_fc_uniform_seed_statistics.xlsx`; seed 42 (lượt chạy 5, 5 repeat đầu) được giữ làm tham chiếu, không tính vào khối 5 seed chính.
+
+### Kết quả (5 seed, đơn vị thống kê = một lần chạy = trung bình 5 repeat)
+
+| Seed baseline | Baseline | `uniform_finetune` | `fc_uniform_lr2e5` | Δ fc − uniform | Tổng lỗi test (fc) |
+|---|---|---|---|---|---|
+| 43 | 0,9829 | 0,9850 | 0,9955 | +0,0106 | 89,6 |
+| 44 | 0,9824 | 0,9842 | 0,9953 | +0,0111 | 93,2 |
+| 45 | 0,9839 | 0,9859 | 0,9949 | +0,0090 | 102,0 |
+| 46 | 0,9847 | 0,9861 | 0,9948 | +0,0087 | 104,0 |
+| 47 | 0,9844 | 0,9860 | 0,9954 | +0,0094 | 91,6 |
+
+Trung bình ± SD giữa 5 seed: baseline `0,9837 ± 0,0010`, `uniform_finetune` `0,9855 ± 0,0008`, `fc_uniform_lr2e5` `0,9952 ± 0,0003`. So sánh ghép cặp (n=5): `fc_uniform_lr2e5 − uniform_finetune` = `+0,0097` (CI 95% `[0,0084; 0,0111]`, thắng 5/5, Cohen's dz ≈ 9,2, p hoán vị dấu = 0,0625 — giá trị nhỏ nhất đạt được với n=5); `fc_uniform_lr2e5 − baseline` = `+0,0115` (CI 95% `[0,0100; 0,0131]`, 5/5). Đã verify lại bằng `python analyze_seeds.py` trên dữ liệu thật trong `outputs/fc_seed43..47/` — khớp từng chữ số với báo cáo LaTeX (`latex_report/main_JAES.tex`, Table "Test BAcc của từng lần chạy").
+
+Kết luận: kết quả của lượt chạy 5 không phải trùng hợp của riêng seed 42 — `fc_uniform_lr2e5` thắng cả 5/5 seed baseline khác, với độ lệch chuẩn giữa các seed rất nhỏ (`0,0003`, nhỏ hơn cả `uniform_finetune` và baseline). Hạn chế: cả 5 lần chạy vẫn dùng chung một cách chia train/val/test và một encoder; chỉ seed của baseline thay đổi. p-value chưa hiệu chỉnh đa so sánh, và với n=5 kiểm định hoán vị dấu không thể cho p nhỏ hơn 0,0625.
+
+Báo cáo đầy đủ (định nghĩa bài toán, pipeline, mọi lượt chạy) đã được viết lại dưới dạng LaTeX theo template JAES: `latex_report/main_JAES.tex` (nguồn), `latex_report/overleaf_package/` (gói đã kiểm tra build sạch bằng XeLaTeX, upload thẳng lên Overleaf), `latex_report/main.pdf` (bản PDF định dạng báo cáo đề tài, từ `latex_report/main.tex`).

@@ -49,11 +49,21 @@ unlearning/
 | `instance-wise-unlearning/kaggle` | Benchmark 12 mode unlearning (baseline, only_head, full_mlp, last_encoder_block, full_model, `l2ul_*`, amnesiac, blindspot, bnd, mkmmd) | AOL / `icloud_100` | [PLAN](experiments/instance-wise-unlearning/kaggle/PLAN.md) |
 | `instance-wise-unlearning/virtual-machine` | Cùng protocol, chạy trên VM, dataset local (chưa port các mode `l2ul_*`) | AOL / `icloud_100` | [PLAN](experiments/instance-wise-unlearning/virtual-machine/PLAN.md) |
 | `hard-example-correction/aol-vs-top100` | Sửa mẫu đoán sai bằng fine-tune có trọng số (không phải unlearning) | AOL / `icloud_100` | [PLAN](experiments/hard-example-correction/aol-vs-top100/PLAN.md) |
-| `hard-example-correction/swizerland-vs-masque500` | Như trên, thêm bước train encoder và các biến thể head/SAM/unfreeze | Swizerland / masque_500 | [PLAN](experiments/hard-example-correction/swizerland-vs-masque500/PLAN.md), [báo cáo encoder v2](experiments/hard-example-correction/swizerland-vs-masque500/REPORT_encoder_v2_fc.md) |
+| `hard-example-correction/swizerland-vs-masque500` | Như trên, thêm bước train encoder và các biến thể head/SAM/unfreeze | Swizerland / masque_500 | [PLAN](experiments/hard-example-correction/swizerland-vs-masque500/PLAN.md), [báo cáo encoder v2](experiments/hard-example-correction/swizerland-vs-masque500/REPORT_encoder_v2_fc.md), [báo cáo LaTeX đầy đủ](experiments/hard-example-correction/swizerland-vs-masque500/latex_report/) |
 
 Mặc định benchmark unlearning quên một instance (`FORGET_COUNT = 1`) và chạy ba repeat cho mỗi non-baseline mode.
 Hướng dẫn chạy Kaggle/VM, tạo báo cáo XLSX và quy tắc đồng bộ hai notebook nằm trong
 [`experiments/README.md`](experiments/README.md). Báo cáo đã chọn lọc nằm ở `results/` của từng thí nghiệm.
+
+### Kết quả nổi bật
+
+Trên bài toán `swizerland-vs-masque500`, mode hiệu chỉnh mẫu-hard tốt nhất hiện có là
+`fc_uniform_lr2e5` (encoder v2 đóng băng 4 khối conv, chỉ mở khóa lớp `fc` và head):
+test BAcc **0,9952 ± 0,0003** trên 5 seed baseline độc lập (`43`–`47`), so với `0,9855`
+của `uniform_finetune` và `0,9837` của baseline (encoder đóng băng hoàn toàn) — thắng 5/5
+lần chạy, giảm khoảng 71% tổng lỗi test so với baseline. Chi tiết và kiểm định thống kê
+ở [PLAN.md ("Lượt chạy 6")](experiments/hard-example-correction/swizerland-vs-masque500/PLAN.md)
+và [báo cáo LaTeX](experiments/hard-example-correction/swizerland-vs-masque500/latex_report/).
 
 ## Tài liệu nền
 
