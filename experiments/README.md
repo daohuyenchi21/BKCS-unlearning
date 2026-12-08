@@ -25,9 +25,10 @@ experiments/
     │   └── results/
     └── swizerland-vs-masque500/        # Swizerland (known) vs masque_500 (unknown), có train encoder riêng
         ├── train_encoder*.py/.ipynb, pipeline.py/.ipynb, extract_dataset.ipynb
-        ├── experiments/                # biến thể: head sweep, SAM, unfreeze
-        ├── analyze_paired.py, head_to_standard.py, generate_*report.py
+        ├── experiments/                # biến thể: head sweep, SAM, unfreeze, build/exp_fc_seed{43..47}.py
+        ├── analyze_paired.py, analyze_seeds.py, head_to_standard.py, generate_*report.py
         ├── PLAN.md, REPORT_encoder_v2_fc.md
+        ├── latex_report/                # báo cáo LaTeX (template JAES) + gói Overleaf, xem bên dưới
         ├── sample-input/               # mẫu nhỏ để kiểm tra schema
         └── results/
 ```
@@ -162,7 +163,7 @@ fine-tune MLP để sửa chúng mà hạn chế làm hỏng các mẫu vốn đ
 | Thư mục | Known (`0`) / Unknown (`1`) | Ghi chú |
 |---|---|---|
 | `hard-example-correction/aol-vs-top100/` | AOL / `icloud_100` | Pipeline gốc: baseline, uniform fine-tune, hard-weighted CE, + Center, + MK-MMD. Đặc tả trong `PLAN.md`. |
-| `hard-example-correction/swizerland-vs-masque500/` | Swizerland / masque_500 | Cùng pipeline, thêm `train_encoder*.py` (SupCon) và các biến thể trong `experiments/` (head sweep, SAM, unfreeze). Kết quả tốt nhất hiện có và so sánh ghép cặp theo seed nằm trong `REPORT_encoder_v2_fc.md`. |
+| `hard-example-correction/swizerland-vs-masque500/` | Swizerland / masque_500 | Cùng pipeline, thêm `train_encoder*.py` (SupCon) và các biến thể trong `experiments/` (head sweep, SAM, unfreeze). Kết quả tốt nhất (`fc_uniform_lr2e5`) và so sánh ghép cặp theo seed nằm trong `REPORT_encoder_v2_fc.md`; xác nhận trên 5 seed baseline độc lập nằm trong `PLAN.md` ("Lượt chạy 6"). Báo cáo đầy đủ ở dạng LaTeX (template JAES) nằm trong `latex_report/`. |
 
 Mỗi thư mục có `pipeline.py` và `pipeline.ipynb` giữ đồng bộ nội dung; `.py` là nguồn chuẩn. Báo cáo XLSX đã chọn lọc
 nằm ở `results/`; output thô (`outputs/`) bị gitignore. Tên thư mục output trong code (ví dụ

@@ -722,7 +722,7 @@ Notebook self-contained để chuẩn hóa `273 (lan 1)`:
 MLP-Classfication/code/normalize_pcap_dataset.ipynb
 ```
 
-Mở [MLP-Classfication/code/normalize_pcap_dataset.ipynb](MLP-Classfication/code/normalize_pcap_dataset.ipynb) trong runtime có `drive.mount('/content/drive')`. Notebook chứa trực tiếp toàn bộ logic extract; `scripts/normalize_pcap_dataset.py` là entrypoint CLI tương đương. Cả hai giữ representation giống `train_pipeline.ipynb` và không dùng RAM/CPU máy local khi chạy trong runtime từ xa.
+Mở `MLP-Classfication/code/normalize_pcap_dataset.ipynb` (notebook Colab/Drive của workspace cũ, không nằm trong Git) trong runtime có `drive.mount('/content/drive')`. Notebook chứa trực tiếp toàn bộ logic extract; [`scripts/normalize_pcap_dataset.py`](../scripts/normalize_pcap_dataset.py) là entrypoint CLI tương đương, chạy được trong repo này. Cả hai giữ representation giống `train_pipeline.ipynb` và không dùng RAM/CPU máy local khi chạy trong runtime từ xa.
 
 Mặc định script đọc:
 

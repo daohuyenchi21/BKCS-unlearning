@@ -48,7 +48,7 @@ Mode tốt nhất là **`fc_uniform_lr2e5`**: giảm số lỗi test từ 332 xu
 
 ## 4. Lưu ý
 
-1. Baseline chỉ là một lần train; các so sánh chắc chắn là các so sánh ghép cặp giữa mode trong cùng lần chạy. Giá trị p là kiểm định hoán vị dấu chính xác, chưa hiệu chỉnh đa so sánh.
+1. Baseline chỉ là một lần train (seed 42); các so sánh ở trên chắc chắn là so sánh ghép cặp giữa mode trong cùng lần chạy. Giá trị p là kiểm định hoán vị dấu chính xác, chưa hiệu chỉnh đa so sánh. **Đã bổ sung:** PLAN.md mục "Lượt chạy 6" train lại baseline với 5 seed khác (`43`–`47`) và xác nhận `fc_uniform_lr2e5` vẫn thắng `uniform_finetune` ở cả 5/5 seed (test BAcc trung bình `0,9952 ± 0,0003` so với `0,9855`), nên chênh lệch không phải do riêng seed 42.
 2. Mode này **không còn là encoder đóng băng hoàn toàn**: lớp `fc` được fine-tune bằng nhãn Known/Unknown, tức là dữ liệu Masque có tham gia huấn luyện phần encoder này (encoder pretrain thì chưa thấy Masque).
 3. Val không còn độc lập với encoder (encoder đã học khoảng 87% dòng train Swizerland, gồm phần val); chỉ dùng test BAcc để so sánh.
 4. Chưa kiểm tra được gần trùng giữa train và test (cùng phiên/cùng trang); chỉ xác nhận 0 dòng trùng hệt và ~0,1% cùng chuỗi gói tin.
