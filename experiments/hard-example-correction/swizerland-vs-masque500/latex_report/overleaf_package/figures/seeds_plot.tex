@@ -1,0 +1,20 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=\textwidth,height=7cm,
+  xtick={1,2,3,4,5,6}, xticklabels={42*,43,44,45,46,47},
+  xlabel={Seed của head baseline (* = lượt chạy trước, tham khảo)},
+  ylabel={Test BAcc}, ymin=0.980, ymax=0.9975,
+  ytick={0.98,0.9825,0.985,0.9875,0.99,0.9925,0.995,0.9975},
+  /pgf/number format/.cd,use comma,fixed,fixed zerofill,precision=4,
+  ymajorgrids, grid style={gray!25},
+  legend style={at={(0.98,0.5)},anchor=east,draw=none,font=\footnotesize},
+  nodes near coords style={font=\tiny},
+  every axis plot/.append style={thick}]
+\addplot[gray,mark=square*,nodes near coords,every node near coord/.append style={below,gray}] coordinates {(1,0.9834)(2,0.9829)(3,0.9824)(4,0.9839)(5,0.9847)(6,0.9844)};
+\addlegendentry{baseline}
+\addplot[blue!70!black,mark=*,nodes near coords,every node near coord/.append style={above,blue!70!black}] coordinates {(1,0.9861)(2,0.9850)(3,0.9842)(4,0.9859)(5,0.9861)(6,0.9860)};
+\addlegendentry{uniform\_finetune}
+\addplot[red!80!black,mark=diamond*,nodes near coords,every node near coord/.append style={above,red!80!black}] coordinates {(1,0.9952)(2,0.9955)(3,0.9953)(4,0.9949)(5,0.9948)(6,0.9954)};
+\addlegendentry{fc\_uniform\_lr2e5}
+\end{axis}
+\end{tikzpicture}

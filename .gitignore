@@ -45,5 +45,21 @@ data/
 # Codex scratch
 .codex-tmp/
 
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.synctex(busy)
+*.out
+*.toc
+latex_report/*.log
+latex_report/**/*.log
+
+# Office lock files
+~$*
+
 # Keep the one pretrained encoder the VM pipeline needs (30 MB)
 !experiments/instance-wise-unlearning/virtual-machine/weights/pretrain_AOL.pth

@@ -1,0 +1,22 @@
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw,rounded corners=4pt,thick,align=center,minimum height=1.5cm,inner sep=4pt},
+  mdl/.style={box,fill=blue!6},
+  arr/.style={-{Stealth[length=2.5mm]},thick}]
+\node[box,text width=2.3cm] (in) {Luồng mạng\\10.000 gói\\(thời gian, hướng, kích thước)};
+\node[mdl,right=0.6cm of in,text width=3cm] (enc) {Encoder CNN kiểu DF\\4 khối tích chập\\+ lớp \texttt{fc} $10240\!\to\!256$};
+\node[box,right=0.6cm of enc,text width=1.7cm] (emb) {Embedding\\256 chiều};
+\node[mdl,right=0.6cm of emb,text width=2.6cm] (head) {Head BinaryMLP\\$256\!\to\!256\!\to\!2$};
+\node[box,right=0.6cm of head,text width=1.6cm,font=\scriptsize] (out) {\textsc{known}\\hoặc\\\textsc{unknown}};
+\draw[arr] (in)--(enc); \draw[arr] (enc)--(emb); \draw[arr] (emb)--(head); \draw[arr] (head)--(out);
+\node[above=0.25cm of enc,align=center,font=\footnotesize\itshape] {Bước 1: huấn luyện SupCon\\chỉ trên Swizerland (đóng băng sau đó)};
+\node[above=0.25cm of head,align=center,font=\footnotesize\itshape] {Bước 2: huấn luyện baseline\\(Adam, lr $10^{-3}$, 100 epoch)};
+\node[draw,dashed,rounded corners=5pt,thick,fill=orange!8,text width=12.2cm,align=center,
+      below=1.6cm of emb,xshift=-1cm] (s3) {%
+  \textbf{Bước 3: giai đoạn sửa lỗi mẫu khó} (tối đa 25 vòng $\times$ 2 epoch, toàn bộ tập train)\\[2pt]
+  \texttt{uniform\_finetune}: chỉ train head, cross-entropy thường\\
+  \texttt{fc\_uniform\_lr2e5}: train head (lr $3\!\cdot\!10^{-4}$) và lớp \texttt{fc} của encoder (lr $2\!\cdot\!10^{-5}$)\\[2pt]
+  \textit{Chọn vòng có tỉ lệ sửa lỗi cao nhất với val BAcc $\ge$ baseline $-\,0{,}002$}};
+\draw[arr] (enc.south) -- (enc.south |- s3.north);
+\draw[arr] (s3.north -| head.south) -- (head.south);
+\end{tikzpicture}
